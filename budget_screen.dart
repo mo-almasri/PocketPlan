@@ -42,7 +42,9 @@ class BudgetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = budget <= 0 ? 0.0 : (expenses / budget).clamp(0.0, 1.0);
+    final progress = budget <= 0
+    ? 0.0
+    : (expenses / budget).clamp(0.0, 1.0).toDouble();
     final remaining = budget - expenses;
 
     return Scaffold(
