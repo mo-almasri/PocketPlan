@@ -1,4 +1,14 @@
+
 import 'package:flutter/material.dart';
+
+import 'models/transaction.dart';
+import 'screens/home_screen.dart';
+import 'screens/add_transaction_screen.dart';
+import 'screens/transactions_screen.dart';
+import 'screens/budget_screen.dart';
+import 'screens/savings_screen.dart';
+import 'screens/reports_screen.dart';
+import 'widgets/bottom_navigation.dart';
 
 void main() {
   runApp(const PocketPlanApp());
@@ -20,242 +30,118 @@ class PocketPlanApp extends StatelessWidget {
           secondary: Color(0xFFD4AF37),
         ),
       ),
-      home: const HomeScreen(),
+      home: const MainScreen(),
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<MainScreen> createState() => _MainScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  double balance = 0;
-  double income = 0;
-  double expenses = 0;
+class _MainScreenState extends State<MainScreen> {
+  int selectedIndex = 0;
 
-  final List<Map<String, dynamic>> transactions = [];
+  final List<Transaction> transactions = [];
 
-  void addTransaction(String title, double amount, bool isIncome) {
-    setState(() {
-      if (isIncome) {
-        income += amount;
-        balance += amount;
-      } else {
-        expenses += amount;
-        balance -= amount;
-      }
+  double budget = 1000;
+  double savingsGoal = 5000;
+  double savedAmount = 0;
 
-      transactions.add({
-        'title': title,
-        'amount': amount,
-        'isIncome': isIncome,
+  double get totalIncome {
+    return transactions
+        .where((item) => item.type == 'Income')
+        .fold(0.0, (sum, item) => sum + item.amount);
+  }
+
+  double get totalExpenses {
+    return transactions
+        .where((item) => item.type == 'Expense')
+        .fold(0.0, (sum, item) => sum + item.amount);
+  }
+
+  double get balance => totalIncome - totalExpenses;
+
+  Future<void> addTransaction() async {
+    final result = await Navigator.push<Transaction>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddTransactionScreen(),
+      ),
+    );
+
+    if (result != null) {
+      setState(() {
+        transactions.add(result);
       });
-    });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('PocketPlan'),
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'My Balance',
-              style: TextStyle(color: Colors.white70),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '\$${balance.toStringAsFixed(2)}',
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFFD4AF37),
-              ),
-            ),
-            const SizedBox(height: 25),
-            Row(
-              children: [
-                Expanded(
-                  child: _summaryCard('Income', income, Colors.green),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _summaryCard('Expenses', expenses, Colors.redAccent),
-                ),
-              ],
-            ),
-            const SizedBox(height: 25),
-            const Text(
-              'Recent Transactions',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: transactions.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'No transactions yet',
-                        style: TextStyle(color: Colors.white54),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: transactions.length,
-                      itemBuilder: (context, index) {
-                        final item = transactions[index];
-                        final isIncome = item['isIncome'] as bool;
-
-                        return ListTile(
-                          title: Text(item['title']),
-                          trailing: Text(
-                            '${isIncome ? '+' : '-'}\$${(item['amount'] as double).toStringAsFixed(2)}',
-                            style: TextStyle(
-                              color: isIncome ? Colors.green : Colors.redAccent,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFFD4AF37),
-        onPressed: () async {
-          final result = await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => AddTransactionScreen(),
-            ),
-          );
-
-          if (result != null) {
-            addTransaction(
-              result['title'],
-              result['amount'],
-              result['isIncome'],
-            );
-          }
+    final screens = [
+      HomeScreen(
+        balance: balance,
+        income: totalIncome,
+        expenses: totalExpenses,
+        onAdd: addTransaction,
+        onHistory: () {
+          setState(() {
+            selectedIndex = 1;
+          });
         },
-        child: const Icon(Icons.add, color: Colors.black),
       ),
-    );
-  }
 
-  Widget _summaryCard(String title, double amount, Color color) {
-    return Card(
-      color: const Color(0xFF202A3C),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Text(title, style: const TextStyle(color: Colors.white70)),
-            const SizedBox(height: 8),
-            Text(
-              '\$${amount.toStringAsFixed(2)}',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-          ],
-        ),
+      TransactionsScreen(
+        transactions: transactions,
       ),
-    );
-  }
-}
 
-class AddTransactionScreen extends StatefulWidget {
-  @override
-  State<AddTransactionScreen> createState() => _AddTransactionScreenState();
-}
+      BudgetScreen(
+        budget: budget,
+        expenses: totalExpenses,
+        onBudgetChanged: (value) {
+          setState(() {
+            budget = value;
+          });
+        },
+      ),
 
-class _AddTransactionScreenState extends State<AddTransactionScreen> {
-  final titleController = TextEditingController();
-  final amountController = TextEditingController();
-  bool isIncome = true;
+      SavingsScreen(
+        goal: savingsGoal,
+        saved: savedAmount,
+        onGoalChanged: (value) {
+          setState(() {
+            savingsGoal = value;
+          });
+        },
+        onSavedChanged: (value) {
+          setState(() {
+            savedAmount = value;
+          });
+        },
+      ),
 
-  @override
-  void dispose() {
-    titleController.dispose();
-    amountController.dispose();
-    super.dispose();
-  }
+      ReportsScreen(
+        income: totalIncome,
+        expenses: totalExpenses,
+      ),
+    ];
 
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Transaction')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(
-                labelText: 'Transaction Title',
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: amountController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Amount (\$)',
-              ),
-            ),
-            const SizedBox(height: 20),
-            DropdownButtonFormField<bool>(
-              value: isIncome,
-              decoration: const InputDecoration(labelText: 'Type'),
-              items: const [
-                DropdownMenuItem(
-                  value: true,
-                  child: Text('Income'),
-                ),
-                DropdownMenuItem(
-                  value: false,
-                  child: Text('Expense'),
-                ),
-              ],
-              onChanged: (value) {
-                setState(() {
-                  isIncome = value!;
-                });
-              },
-            ),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: () {
-                final title = titleController.text.trim();
-                final amount = double.tryParse(amountController.text);
-
-                if (title.isNotEmpty && amount != null && amount > 0) {
-                  Navigator.pop(context, {
-                    'title': title,
-                    'amount': amount,
-                    'isIncome': isIncome,
-                  });
-                }
-              },
-              child: const Text('Save Transaction'),
-            ),
-          ],
-        ),
+      body: IndexedStack(
+        index: selectedIndex,
+        children: screens,
+      ),
+      bottomNavigationBar: BottomNavigation(
+        selectedIndex: selectedIndex,
+        onItemSelected: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
       ),
     );
   }
