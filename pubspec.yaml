@@ -1,5 +1,5 @@
 name: pocketplan
-description: A personal budget management application.
+description: A personal budget and expense tracker built with Flutter and Dart.
 publish_to: 'none'
 version: 1.0.0+1
 
