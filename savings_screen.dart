@@ -46,7 +46,9 @@ class SavingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = goal <= 0 ? 0.0 : (saved / goal).clamp(0.0, 1.0);
+    final progress = goal <= 0
+    ? 0.0
+    : (saved / goal).clamp(0.0, 1.0).toDouble();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Savings')),
