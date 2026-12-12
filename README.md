@@ -1,21 +1,38 @@
-# PocketPlan
+PocketPlan – Personal Budget Tracker
 
-A personal budget and expense tracker built with Flutter and Dart.
+Project Description
 
-## Features
-- Dashboard showing income, expenses, and balance
-- Add income and expense transactions
-- View transaction history
-- Set a monthly budget and track spending
-- Set a savings goal and update saved amount
-- View a simple financial summary
+PocketPlan is a personal budget and expense tracking application developed using Flutter and Dart.
 
-## Run the project
-1. Install Flutter and set up Android Studio.
-2. Open this folder in Android Studio.
-3. Run `flutter pub get`.
-4. Start an Android emulator or connect an Android device.
-5. Run the app.
+It helps users manage their income, expenses, monthly budget, and savings goals through a simple and user-friendly interface.
 
-## Data
-This version stores transactions in memory only. Data resets when the app is restarted. It does not use a database.
+Main Features
+
+* View total balance, income, and expenses.
+* Add new income and expense transactions.
+* View transaction history.
+* Set and monitor a monthly budget.
+* Set savings goals and update saved amounts.
+* View a financial summary and reports.
+
+Technologies Used
+
+* Flutter
+* Dart
+* Material Design
+
+Design
+
+The application uses an elegant dark theme with black, navy, and gold colors.
+
+Currency
+
+USD ($)
+
+Note
+
+This project currently uses in-memory data. Information resets when the application restarts.
+
+Developer
+
+PocketPlan – University Project
